@@ -23,7 +23,8 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "bsp_uart.h"
+#include <string.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -89,13 +90,39 @@ int main(void)
   MX_GPIO_Init();
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
+bsp_uart_t uart1;
+static uint8_t rxbuf[UART_MAX];
+static uint8_t txbuf[UART_MAX];
 
+BSP_Uart_Init(&uart1, rxbuf, sizeof(rxbuf), txbuf, sizeof(txbuf), &huart1);
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+    uint8_t buf[UART_MAX];
+    uint16_t len = 0;
+    char *str = "ping";
+    if(BSP_Uart_Receive(&uart1, buf, sizeof(buf), &len))
+    {
+      if(buf[len-1] == '\n')
+      {
+        if(len > 0)len--;
+      }
+      if(buf[len-1] == '\r')
+      {
+        if(len > 0)len--;
+      }
+      buf[len] = '\0';
+
+      if(strcmp((char*)buf, str) == 0)
+      {
+        BSP_Uart_Transmit(&uart1, (uint8_t*)"pong\r\n", 6);
+      }
+    }
+
+    HAL_Delay(10);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */

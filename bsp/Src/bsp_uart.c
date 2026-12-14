@@ -44,7 +44,7 @@ static bool BSP_Uart_BaseRx(UART_HandleTypeDef *huart, uint8_t *pData)
 static bool BSP_Uart_BaseTx(UART_HandleTypeDef *huart, uint8_t *pData, uint16_t length)
 {
     //启动底层的 DMA 发送
-    if (HAL_UART_Transmit_DMA(huart,pData,length) != HAL_OK) {
+    if (HAL_UART_Transmit_IT(huart,pData,length) != HAL_OK) {
         return false;
     }
 
